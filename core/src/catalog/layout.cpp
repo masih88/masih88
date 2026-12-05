@@ -20,6 +20,7 @@ std::vector<Category> areas() {
               {"cable_sizing", "voltage_drop", "max_length_vdrop", "vdrop_distributed", "sizing_distributed", "ampacity",
                "ampacity_mi", "busbar_ampacity", "cable_rxz", "cable_temperature", "cable_losses", "neutral_current",
                "short_circuit_withstand", "conduit_fill"}},
+             {{"Kabelauswahl (Herstellerkataloge)", "Cable selection (manufacturer catalogs)"}, {"cable_finder"}},
              {{"Kabeltabellen & Aderfarben", "Cable tables & colours"},
               {"voltage_drop_limits", "ampacity_pvc2", "ampacity_pvc3",
                "ampacity_xlpe2", "ampacity_xlpe3", "temperature_factors", "grouping_factors", "let_through_table",

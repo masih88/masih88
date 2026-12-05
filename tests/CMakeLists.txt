@@ -11,6 +11,7 @@ endif()
 add_executable(elc_tests
     test_basics.cpp
     test_cables.cpp
+    test_cabledb.cpp
     test_motors_industry.cpp
     test_automation.cpp
     test_electronics_units.cpp

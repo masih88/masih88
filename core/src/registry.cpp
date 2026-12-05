@@ -51,6 +51,7 @@ const std::vector<Calculator>& calculators() {
         std::vector<Calculator> v;
         catalog::addBasics(v);
         catalog::addCables(v);
+        catalog::addCableFinder(v);
         catalog::addMotors(v);
         catalog::addIndustry(v);
         catalog::addAutomation(v);

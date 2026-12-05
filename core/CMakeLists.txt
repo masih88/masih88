@@ -31,6 +31,9 @@ add_library(elc_core STATIC
     src/catalog/datacenter.cpp
     src/catalog/pv.cpp
     src/catalog/cables.cpp
+    src/catalog/cable_finder.cpp
+    src/cabledb/cabledb.cpp
+    src/cabledb/cable_db_data.cpp
     src/catalog/motors.cpp
     src/catalog/industry.cpp
     src/catalog/automation.cpp

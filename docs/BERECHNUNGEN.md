@@ -1,6 +1,6 @@
 # Berechnungen, Formeln & Tabellen
 
-> Automatisch erzeugt mit `elcalc markdown` aus dem Rechenkern (Version 1.11.0).
+> Automatisch erzeugt mit `elcalc markdown` aus dem Rechenkern (Version 1.13.0).
 > Alle Angaben ohne Gewähr – Normwerte vor Verwendung gegen die gültige Ausgabe prüfen.
 
 ## Projektlisten
@@ -413,6 +413,23 @@ Richtwerte (u. a. NEC Chapter 9): 1 Leitung 53 %, 2 Leitungen 31 %, ab 3 Leitung
 **Eingaben:** Innendurchmesser Rohr D_i [mm], Außendurchmesser Leitung d [mm], Anzahl Leitungen
 
 **Ergebnisse:** Füllgrad [%], Richtwert [%], Max. Anzahl bei 40 %
+
+### Kabelauswahl (Herstellerkataloge)
+
+#### Kabelfinder (HELU/LAPP)
+
+*Kabel nach Aderzahl, Querschnitt und Eigenschaften finden – mit Artikelnummer und Katalogseite* — `cable_finder`
+
+```text
+Datenbank aus den Herstellerkatalogen HELU „Kabel, Leitungen & Zubehör“ (KL&Z 27), HELUCHAIN Kettenleitungen, HELU Aluminiumkabel und LAPP Main Catalogue 2026 (rund 830 Typen, 25 000 Ausführungen). Aderzahl = alle Leiter einschließlich Schutzleiter; G = mit grün-gelbem Schutzleiter, x = ohne. Paarige Leitungen (n × 2 × q) zählen 2 Adern je Paar. Bei Fernmeldekabeln (J-Y(St)Y …) ist der Wert der Leiterdurchmesser in mm.
+UV-Beständigkeit: „UV-/witterungsbeständig“ meint Sonnenlicht im Freien (Prüfung z. B. nach DIN EN ISO 4892-2). Ionisierende Strahlung in Laboren, Medizintechnik oder Kerntechnik ist etwas anderes: dafür die Strahlenbeständigkeit in Mrad wählen (1 Mrad = 10 kGy = 10⁶ cJ/kg; PVC typ. 80 Mrad, PUR typ. 100 Mrad). UV-C-Entkeimungslampen sind in den Katalogen nicht bewertet – Hersteller fragen.
+Brandverhalten: flammwidrig = keine Brandweiterleitung am Einzelkabel (IEC 60332-1); halogenfrei = keine korrosiven Brandgase (IEC 60754); CPR-Klasse nach EN 50575 (Aca beste … Fca); Funktionserhalt = E30/E90, FE180.
+Die Eigenschaften wurden automatisch aus dem Katalogtext gelesen – vor der Bestellung immer das aktuelle Datenblatt prüfen (PDF-Seite steht beim Treffer).
+```
+
+**Eingaben:** Einsatz, Aderzahl (inkl. Schutzleiter), Aderzahl, Querschnitt [mm²], Schutzleiter grün-gelb, Schirm (EMV), Verlegung / Bewegung, paarverseilt (Daten/Analog), UV / Witterung (im Freien), Strahlenbeständigkeit (Labor, Medizin, Kerntechnik), ölbeständig, Erdverlegung, Wasser / feucht (AD8, längswasserdicht …), Tiefste Temperatur am Einsatzort [°C], Höchste Temperatur am Leiter/Umgebung [°C], Reinraum / Lebensmittel, Stahlgeflecht / armiert (Nagetiere, Mechanik), Brandverhalten, CPR-Klasse mindestens (EN 50575), UL/CSA-Zulassung (Export USA/Kanada), Ex / eigensichere Stromkreise, Nennspannung mindestens, Leiter, Mantelwerkstoff, Hersteller, Name / Art.-Nr. enthält, Treffer anzeigen (max.)
+
+**Ergebnisse:** Passende Kabeltypen, Passende Ausführungen, Erster Treffer, Art.-Nr. (erster Treffer)
 
 ### Kabeltabellen & Aderfarben
 

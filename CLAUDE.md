@@ -38,6 +38,8 @@ cmake --build build && ./build/tests/elc_tests
 - QML: `ApplicationWindow.window` nur über ein Item lesen (`tile.ApplicationWindow.window`) – im Kontext eines
   `TapHandler` ist es null (Fehler in 1.5.0: Kategorie-Kacheln ließen sich nicht öffnen).
 - Kosten-Ausgaben mit Einheit „€“ deklarieren und `currencySymbol(ctx)` verwenden; Preiseingaben mit Einheit `"€ / CHF"`.
+- Kabelfinder-Daten (`core/src/cabledb/cable_db_data.cpp`) nur mit `tools/cabledb/parse_catalogs.py` neu erzeugen,
+  nie von Hand ändern; Parserfehler im Skript beheben und `tests/test_cabledb.cpp` mit Katalogwerten ergänzen.
 - Sensoren/Wächter für den Kennbuchstaben-Finder in `core/src/instruments/instruments.cpp` ergänzen (Suchwörter in ae/oe/ue).
 - Jeder Text als `Text{de, en}`; deutsche Texte mit korrekten Umlauten. Einheiten als SI-Symbole.
 - Keine locale-abhängigen Funktionen (`printf`, `strtod`, `stod`) – `elc::formatNumber` / `elc::parseNumber` nutzen.

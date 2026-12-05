@@ -16,6 +16,7 @@ using Out = OutputDef;
 
 void addBasics(std::vector<Calculator>& out);
 void addCables(std::vector<Calculator>& out);
+void addCableFinder(std::vector<Calculator>& out);  // cable_finder.cpp: HELU/LAPP catalog search (v1.13)
 void addMotors(std::vector<Calculator>& out);
 void addIndustry(std::vector<Calculator>& out);
 void addAutomation(std::vector<Calculator>& out);

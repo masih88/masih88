@@ -244,3 +244,21 @@ Farben kommen zentral aus `CalcBridge::theme()` (`Calc.theme.bg`, `surface`, `su
 (Rechteck mit `z: -1`, ohne Effekt-Module – läuft mit Qt 6.4 und 6.8). Listenzeilen (`ItemRow.qml`) zeigen statt des
 Bereichskürzels ein gezeichnetes Symbol je Art (`KindIcon.qml`: Rechner, Tabelle, Projektliste) in der Bereichsfarbe.
 Bereichsseiten (`ListPage.qml`) haben einen Kopf mit Kürzel und Anzahl, Filter-Chips je Gruppe und offene Abschnitte.
+
+## Kabelfinder (ab 1.13)
+
+`elc/cabledb.hpp` beschreibt die Kabeldatenbank: je Produkt Hersteller, Name, Kategorie (`Cat`), Eigenschaften als Bitmaske
+(`Flag`: Schirm, PE, flexibel, Schleppkette, Torsion, halogenfrei, flammwidrig, UV, im Freien, Öl, Erde, UL, Ex,
+Funktionserhalt, Reinraum, Lebensmittel, Armierung, paarig, Wasser, Alu …), Strahlenbeständigkeit (Mrad), Temperaturen,
+Spannung, CPR-Klasse, Mantel, Katalogseite und die Ausführungen als kompakte Zeichenkette `"Art:Spec;…"`
+(`4G1,5`, `3x0,75`, `4x2x0,5`, `3x1,5+3G0,25`). Die Ausführungen werden erst bei der Suche zerlegt (`variants()`),
+so bleibt `cable_db_data.cpp` klein und jede Zeichenkette unter der MSVC-Grenze für Literale.
+
+`cable_db_data.cpp` wird **nicht von Hand** bearbeitet, sondern mit `tools/cabledb/parse_catalogs.py` aus den
+Katalog-PDFs erzeugt (`pdftotext -layout`, dann je Produktseite: Titel, Kapitel, Artikeltabelle in mehreren Formaten,
+Eigenschaften über Schlüsselwörter mit Verneinungsprüfung davor/danach – „jedoch nicht im Freien“, „für Erdverlegung
+nicht zugelassen“, „bedingt schleppkettenfähig“ zählen nicht). Die PDFs liegen nicht im Repository. Die Suche
+(`cabledb::find`) filtert Kategorie, Bitmasken, Temperatur, Spannung, CPR und Text (Name, Untertitel, Art.-Nr. und
+Schlüsselwörter der Seite, z. B. „knx eib“); der Rechner `cable_finder` (`catalog/cable_finder.cpp`) gibt die Treffer als
+Info-Meldungen aus, damit die generische Rechnerseite ohne QML-Änderung lange Listen zeigt. Tests: `tests/test_cabledb.cpp`
+(Werte aus den Katalogen, z. B. HELU JZ-500 4 G 1,5 = 10093, LAPP ÖLFLEX CLASSIC 110 CY 4 G 1,5 = 1135304).

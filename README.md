@@ -4,6 +4,20 @@ Elektro-, Gebäudeautomations- und Industrie-Rechner für **Windows und Android*
 Qt-6-Quick-Oberfläche. Inspiriert von „Elektro-Berechnungen“, aber mit Schwerpunkt auf Planung in
 **Gebäudeautomation (GA/MSR)** und **Industrie**, umschaltbar **Deutsch/Englisch** und **DE (DIN VDE) / CH (NIN)**.
 
+**Neu in 1.13 – Kabelfinder mit Datenbank aus den Katalogen von HELU und LAPP:**
+- **Kabelfinder (HELU/LAPP)** im Bereich Elektrotechnik: rund 860 Kabeltypen mit über 25 000 Ausführungen
+  (Art.-Nr. je „Aderzahl × Querschnitt“) aus *HELU Kabel, Leitungen & Zubehör*, *HELUCHAIN Kettenleitungen*,
+  *HELU Aluminiumkabel* und dem *LAPP Main Catalogue 2026*.
+- Suche nach **Einsatz** (Signal für Sensoren/Meldungen, Leistung, Steuer-, Daten-, Bus-, Ethernet-, Motor-, Geberleitung,
+  Einzelader, LWL, Mittelspannung …), **Aderzahl** (genau oder mindestens), **Querschnitt**, **Schutzleiter G/x**,
+  **Schirm**, **Bewegung** (fest, flexibel, Schleppkette, Torsion), **paarverseilt**.
+- **Umgebung:** UV-/witterungsbeständig für Sonne im Freien – getrennt davon **Strahlenbeständigkeit** in Mrad für
+  ionisierende Strahlung in Laboren, Medizin- und Kerntechnik; ölbeständig, Erdverlegung, Wasser, Temperatur am Einsatzort,
+  Reinraum/Lebensmittel, Stahlgeflecht.
+- **Brandschutz & Zulassungen:** flammwidrig, halogenfrei, Funktionserhalt (E30/E90), CPR-Klasse, UL/CSA, Ex/eigensicher,
+  Nennspannung, Cu/Alu, Mantelwerkstoff, Hersteller, Suche nach Name oder Artikelnummer.
+- Jeder Treffer zeigt passende Artikelnummern, Spannung, Temperaturbereich, Mantel, Eigenschaften und die PDF-Seite im Katalog.
+
 **Neu in 1.12 – Entwurfsplanung (Lph 3), HLKS-Symbole und neues Design (zuerst für Android):**
 - **Neuer Bereich „Entwurfsplanung (Lph 3)“** nach dem Fachbuch *Entwurfsplanung der Technischen Gebäudeausrüstung*
   (Vielhauer/Geyer/Hürst/Adelmann, Springer Vieweg 2025): HOAI-Grundleistungen a) bis h), die acht Qualitätsprämissen,
@@ -192,15 +206,15 @@ Auf breiten Fenstern (Windows, Tablet) stehen Eingaben und Ergebnisse nebeneinan
 
 ---
 
-## Funktionsumfang (Version 1.12)
+## Funktionsumfang (Version 1.13)
 
-**3 Projektlisten, 127 Rechner und 144 Tabellen** in 16 Bereichen – jedes Thema genau einmal. Alle Formeln, Eingaben und
+**3 Projektlisten, 128 Rechner und 144 Tabellen** in 16 Bereichen – jedes Thema genau einmal. Alle Formeln, Eingaben und
 Quellen stehen in [docs/BERECHNUNGEN.md](docs/BERECHNUNGEN.md) (englisch: [docs/CALCULATIONS.md](docs/CALCULATIONS.md)).
 
 | Bereich | Inhalt |
 |---|---|
 | **Projektlisten** | **Kabeltrasse** (Breite, Füllgrad, Last, Häufung); **Verbraucherliste & Kabelauslegung**: je Verbraucher S, I_B, Schutzorgan (MSS/SelMod einstellbar, LS B/C, gG mit NH-Größe), F_ges = f1·f2·f3·f4, Querschnitt nach Belastbarkeit, Prüfung I_B ≤ I_N ≤ I_Z (+ I_2 ≤ 1,45·I_Z), Spannungsfall mit R′(70 °C) und X′, Summen je NN/NEA/USV, ELT/MSR, 400/230/24 V. **GA-Datenpunktliste (VDI 3814)**: Bauteil-Vorlagen → AI/AO/BI/BO/COM, Module mit Reserve, Kosten, Benutzeradressen (BAS) |
-| **Elektrotechnik** | *Grundlagen:* Leistung/Strom/Spannung (DC, 1~, 3~, Motor mit η), cos φ, Ohm, Impedanz, Betriebsstrom, Joule, Energiekosten, R/C-Schaltungen, Stromteiler, Δ-Y. *Leitungen:* Dimensionierung, Spannungsfall (auch verteilte Lasten), Belastbarkeit (auch MI-Kabel, Sammelschienen), R/X/Z, Temperatur, Verluste, Neutralleiter, I²t, Rohrfüllung; Kabeltabellen und Aderfarben. *Schutz:* Überlast, Abschaltbedingung, Auslösekennlinien, Sicherungen (D, NH, Zylinder, G, Kfz, UL). *Kurzschluss/Erdung/Überspannung, Transformator & Kompensation, Schutzarten (IP/IK/NEMA), Schaltschrank, 5 Sicherheitsregeln, Schaltzeichen, ANSI-Nummern, Netze & Stecker weltweit* |
+| **Elektrotechnik** | *Grundlagen:* Leistung/Strom/Spannung (DC, 1~, 3~, Motor mit η), cos φ, Ohm, Impedanz, Betriebsstrom, Joule, Energiekosten, R/C-Schaltungen, Stromteiler, Δ-Y. *Leitungen:* Dimensionierung, Spannungsfall (auch verteilte Lasten), Belastbarkeit (auch MI-Kabel, Sammelschienen), R/X/Z, Temperatur, Verluste, Neutralleiter, I²t, Rohrfüllung; **Kabelfinder** (HELU/LAPP-Kataloge: Aderzahl, Querschnitt, Schirm, UV, Strahlung, Brandverhalten → Artikelnummer); Kabeltabellen und Aderfarben. *Schutz:* Überlast, Abschaltbedingung, Auslösekennlinien, Sicherungen (D, NH, Zylinder, G, Kfz, UL). *Kurzschluss/Erdung/Überspannung, Transformator & Kompensation, Schutzarten (IP/IK/NEMA), Schaltschrank, 5 Sicherheitsregeln, Schaltzeichen, ANSI-Nummern, Netze & Stecker weltweit* |
 | **Motoren & Antriebe** | **Motorabgang** (MSS/LS, Schütze, Sanftanlasser/FU, Leitung, Reparaturschalter, RCD) mit Motorstrom-Tabelle; Wirkungsgrad, Drehmoment, Drehzahl & Schlupf, Pumpe/Ventilator am FU, NEC-Volllaststrom; Stern-Dreieck, Steinmetz, Schaltschemata 6/9/12 Klemmen, Drehrichtung, Klemmenbezeichnung; IE-Klassen, Isolierstoffklassen, Betriebsarten, Bauformen |
 | **Elektronik & Bauteile** | Farbcode beide Richtungen, E-Reihen, SMD/EIA-96, Kondensator- und Induktivitätscode; Spannungsteiler, Vorwiderstand (LED/Verbraucher), Z-Diode, RC, LC, RLC-Impedanz, Akkulaufzeit |
 | **Gebäudeautomation & MSR** | Analogsignal-Skalierung (NAMUR NE 43), Bürde, Pt/Ni/Cu-Fühler, Leitungsfehler, NTC, Thermoelemente (NIST), 24-V-Versorgung; Reglereinstellung (Ziegler/Nichols, CHR), KNX-Topologie, DALI, Feldbusse; AMEV- und VDI-3814-Kennzeichnung; GA-Effizienz EN ISO 52120 |

@@ -97,6 +97,7 @@ bool variantMatches(const Query& q, const Variant& v) {
         if (q.coresAtLeast ? v.cores < q.cores : v.cores != q.cores) return false;
     }
     if (q.cs > 0 && std::abs(v.cs - q.cs) > 0.011 * std::max(1.0, q.cs)) return false;
+    if (q.csMin > 0 && v.cs < q.csMin * (1.0 - 1e-6)) return false;
     if (q.pe == PeMode::With && !v.pe) return false;
     if (q.pe == PeMode::Without && v.pe) return false;
     return true;
@@ -220,9 +221,17 @@ std::vector<Hit> find(const Query& q) {
             if (variantMatches(q, v)) h.matches.push_back(v);
         }
         if (h.matches.empty()) continue;
+        if (q.smallestOnly) {
+            double smallest = h.matches.front().cs;
+            for (const auto& v : h.matches) smallest = std::min(smallest, v.cs);
+            std::erase_if(h.matches, [smallest](const Variant& v) { return v.cs > smallest + 1e-9; });
+        }
         out.push_back(std::move(h));
     }
-    std::stable_sort(out.begin(), out.end(), [](const Hit& a, const Hit& b) {
+    std::stable_sort(out.begin(), out.end(), [&q](const Hit& a, const Hit& b) {
+        if (q.smallestOnly && std::abs(a.matches.front().cs - b.matches.front().cs) > 1e-9) {
+            return a.matches.front().cs < b.matches.front().cs;  // best fitting cross-section first
+        }
         return fold(a.product->name) < fold(b.product->name);
     });
     return out;

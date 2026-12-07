@@ -260,5 +260,8 @@ Eigenschaften über Schlüsselwörter mit Verneinungsprüfung davor/danach – �
 nicht zugelassen“, „bedingt schleppkettenfähig“ zählen nicht). Die PDFs liegen nicht im Repository. Die Suche
 (`cabledb::find`) filtert Kategorie, Bitmasken, Temperatur, Spannung, CPR und Text (Name, Untertitel, Art.-Nr. und
 Schlüsselwörter der Seite, z. B. „knx eib“); der Rechner `cable_finder` (`catalog/cable_finder.cpp`) gibt die Treffer als
-Info-Meldungen aus, damit die generische Rechnerseite ohne QML-Änderung lange Listen zeigt. Tests: `tests/test_cabledb.cpp`
+Info-Meldungen aus, damit die generische Rechnerseite ohne QML-Änderung lange Listen zeigt. Ab 1.13.1 kann der Rechner aus
+Leistung oder Strom den Mindestquerschnitt bestimmen (gleiche Funktionen wie `cable_sizing`: `baseAmpacity`, `ambientFactor`,
+`groupingFactor`, `requiredArea`; die Auswahllisten kommen aus `cables.cpp` über `cableMethodOptions()` usw.) und sucht dann
+mit `Query::csMin` + `smallestOnly` je Typ die kleinste passende Ausführung. Tests: `tests/test_cabledb.cpp`
 (Werte aus den Katalogen, z. B. HELU JZ-500 4 G 1,5 = 10093, LAPP ÖLFLEX CLASSIC 110 CY 4 G 1,5 = 1135304).

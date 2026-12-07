@@ -87,6 +87,8 @@ struct Query {
     int cores = 0;              // 0 = any
     bool coresAtLeast = false;
     double cs = 0;              // 0 = any
+    double csMin = 0;           // cross-section at least (from current/power sizing), 0 = any
+    bool smallestOnly = false;  // keep only the smallest fitting cross-section of each type
     PeMode pe = PeMode::Any;
     Motion motion = Motion::Any;
     std::uint32_t required = 0; // Flag bits that must be set

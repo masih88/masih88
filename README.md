@@ -17,6 +17,9 @@ Qt-6-Quick-Oberfläche. Inspiriert von „Elektro-Berechnungen“, aber mit Schw
 - **Brandschutz & Zulassungen:** flammwidrig, halogenfrei, Funktionserhalt (E30/E90), CPR-Klasse, UL/CSA, Ex/eigensicher,
   Nennspannung, Cu/Alu, Mantelwerkstoff, Hersteller, Suche nach Name oder Artikelnummer.
 - Jeder Treffer zeigt passende Artikelnummern, Spannung, Temperaturbereich, Mantel, Eigenschaften und die PDF-Seite im Katalog.
+- **Ab 1.13.1: Auslegung nach Leistung oder Strom** – P (kW) oder I_B (A), Netz (DC/1~/3~), cos φ, η, Länge, ΔU, Verlegeart,
+  Umgebungstemperatur und Häufung → Mindestquerschnitt (Belastbarkeit + Spannungsfall), Aderzahl aus dem Netz
+  (3 G / 4 G / 5 G) und je Kabeltyp die kleinste passende Ausführung mit Artikelnummer.
 
 **Neu in 1.12 – Entwurfsplanung (Lph 3), HLKS-Symbole und neues Design (zuerst für Android):**
 - **Neuer Bereich „Entwurfsplanung (Lph 3)“** nach dem Fachbuch *Entwurfsplanung der Technischen Gebäudeausrüstung*

@@ -48,7 +48,7 @@ set_target_properties(ElektroRechner PROPERTIES
     OUTPUT_NAME ElektroRechner
     # Android (Qt 6.5+ reads these; older versions ignore them)
     QT_ANDROID_VERSION_NAME ${PROJECT_VERSION}
-    QT_ANDROID_VERSION_CODE 15
+    QT_ANDROID_VERSION_CODE 16
 )
 
 # Optional app icon: app/icon/app.rc (Windows, IDI_ICON1 → .ico) and app/android/ (Android launcher icons in res/mipmap-*;

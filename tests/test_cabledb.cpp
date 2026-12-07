@@ -173,3 +173,48 @@ TEST_CASE("Cable finder calculator lists hits as messages") {
     CHECK(r.values.at("count") >= 5);
     CHECK(std::count_if(r.messages.begin(), r.messages.end(), [](const Message& m) { return m.severity == Severity::Info; }) >= 5);
 }
+
+TEST_CASE("Cable finder sizes the cross-section from power or current") {
+    const auto* c = findCalculator("cable_finder");
+    REQUIRE(c);
+    // 11 kW motor, 3~ 400 V, cos φ 0,85, η 0,9: I_B = 11000 / (√3 · 400 · 0,85 · 0,9) = 20,75 A
+    // method C, PVC, 3 loaded: 2,5 mm² → 24 A ≥ I_B, but ΔU(60 m, 2,5 mm²) > 3 % → 4 mm²
+    Inputs in = defaultInputs(*c);
+    in.setChoice("load", "power");
+    in.set("P", 11);
+    in.setChoice("sys", "ac3");
+    in.set("U", 400);
+    in.set("cosphi", 0.85);
+    in.set("eta", 0.9);
+    in.setChoice("nconductor", "no");
+    in.set("L", 60);
+    auto r = evaluate(*c, in, {});
+    REQUIRE_FALSE(r.hasError());
+    CHECK(r.values.at("IB") == Approx(20.75).margin(0.01));
+    CHECK(r.values.at("Areq") == Approx(4.0));
+    CHECK(r.texts.at("decisive").de == "Spannungsfall");
+    CHECK(r.values.at("count") >= 20);
+
+    // short line: ampacity decides (2,5 mm²); found variants are 4 G 2,5
+    in.set("L", 10);
+    r = evaluate(*c, in, {});
+    CHECK(r.values.at("Areq") == Approx(2.5));
+    CHECK(r.texts.at("decisive").de == "Strombelastbarkeit");
+
+    // current input, single phase: 3 G, smallest fitting variant of each type
+    Query q;
+    q.cores = 3;
+    q.pe = PeMode::With;
+    q.csMin = 2.5;
+    q.smallestOnly = true;
+    q.text = "JZ-500";
+    const auto hits = find(q);
+    REQUIRE_FALSE(hits.empty());
+    for (const auto& h : hits) {
+        for (const auto& m : h.matches) {
+            CHECK(m.cs >= 2.5);
+            CHECK(m.cs == Approx(h.matches.front().cs));
+        }
+    }
+    CHECK(std::any_of(hits.begin(), hits.end(), [](const Hit& h) { return hasArt(h, "10125") || h.matches.front().cs == Approx(2.5); }));
+}

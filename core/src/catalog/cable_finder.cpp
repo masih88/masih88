@@ -4,8 +4,15 @@
 
 #include "catalog/helpers.hpp"
 #include "elc/cabledb.hpp"
+#include "elc/formulas/cables.hpp"
+#include "elc/formulas/electrical.hpp"
 
 namespace elc::catalog {
+
+// defined in cables.cpp
+cables::Insulation cableInsulation(const std::string& v);
+cables::Method cableMethod(const std::string& v);
+cables::Arrangement cableArrangement(const std::string& v);
 
 namespace {
 
@@ -122,6 +129,12 @@ Calculator cableFinder() {
         "UV-C-Entkeimungslampen sind in den Katalogen nicht bewertet – Hersteller fragen.\n"
         "Brandverhalten: flammwidrig = keine Brandweiterleitung am Einzelkabel (IEC 60332-1); halogenfrei = keine "
         "korrosiven Brandgase (IEC 60754); CPR-Klasse nach EN 50575 (Aca beste … Fca); Funktionserhalt = E30/E90, FE180.\n"
+        "Auslegung nach Leistung oder Strom: I_B = P / (k · U · cos φ · η) mit k = √3 (3~) bzw. 1; kleinster Kupferquerschnitt "
+        "mit I_z = I_z0 · f_T · f_G ≥ I_B und ΔU ≤ ΔU_max (wie im Rechner „Leitungsdimensionierung“). Aderzahl aus dem Netz: "
+        "1~/DC 3 G, 3~ mit N 5 G, ohne N 4 G. Danach werden je Kabeltyp die kleinste passende Ausführung (Querschnitt ≥ "
+        "Mindestquerschnitt) und die Artikelnummer gezeigt. Belastbarkeit Kupfer nach IEC 60364-5-52 Anhang B "
+        "(DIN VDE 0298-4, NIN 5.2.3) – gegen gültige Ausgabe prüfen; für Schleppketten- und Sonderleitungen gelten oft "
+        "Herstellerwerte.\n"
         "Die Eigenschaften wurden automatisch aus dem Katalogtext gelesen – vor der Bestellung immer das aktuelle "
         "Datenblatt prüfen (PDF-Seite steht beim Treffer).",
         "Database built from the manufacturer catalogs HELU “Cables, wires & accessories” (KL&Z 27), HELUCHAIN chain cables, "
@@ -134,9 +147,50 @@ Calculator cableFinder() {
         "catalogs – ask the manufacturer.\n"
         "Fire behaviour: flame-retardant = no flame propagation on a single cable (IEC 60332-1); halogen-free = no corrosive "
         "fire gases (IEC 60754); CPR class to EN 50575 (Aca best … Fca); circuit integrity = E30/E90, FE180.\n"
+        "Sizing by power or current: I_B = P / (k · U · cos φ · η) with k = √3 (3~) or 1; smallest copper cross-section with "
+        "I_z = I_z0 · f_T · f_G ≥ I_B and ΔU ≤ ΔU_max (as in “Cable sizing”). Cores from the system: 1~/DC 3 G, 3~ with N "
+        "5 G, without N 4 G. Each cable type then shows its smallest fitting variant (area ≥ minimum) with article number. "
+        "Copper ampacity per IEC 60364-5-52 Annex B (DIN VDE 0298-4, NIN 5.2.3) – check against the edition in force; "
+        "drag-chain and special cables often have manufacturer values.\n"
         "Properties were read automatically from the catalog text – always check the current datasheet before ordering "
         "(the PDF page is shown with each hit)."};
     c.inputs = {
+        Num::choice("load", {"Kabel auslegen nach", "Size the cable by"},
+                    {{"off", {"– (Querschnitt selbst angeben)", "– (enter cross-section yourself)"}},
+                     {"current", {"Strom I_B", "Current I_B"}},
+                     {"power", {"Leistung P", "Power P"}}},
+                    "off")
+            .startsSection({"Leistung / Strom", "Power / current"})
+            .withHint({"berechnet den Mindestquerschnitt nach Belastbarkeit und Spannungsfall",
+                       "computes the minimum cross-section by ampacity and voltage drop"}),
+        Num::number("P", {"Leistung P", "Power P"}, "kW", 5.5).positive().showIf("load", {"power"})
+            .withHint({"Wirkleistung; bei Motoren Wellenleistung mit η", "active power; for motors shaft power with η"}),
+        Num::number("I", {"Betriebsstrom I_B", "Design current I_B"}, "A", 16).positive().showIf("load", {"current"}),
+        Num::choice("sys", {"Netz", "System"}, systemOptions(), "ac3").showIf("load", {"current", "power"}),
+        Num::number("U", {"Nennspannung U", "Nominal voltage U"}, "V", 400).positive().showIf("load", {"current", "power"})
+            .withHint({"3~ 400 V (CH/DE), 1~ 230 V, DC 24 V", "3~ 400 V, 1~ 230 V, DC 24 V"}),
+        InputDef(cosPhiInput(0.9)).showIf("load", {"power"}),
+        Num::number("eta", {"Wirkungsgrad η (Motor)", "Efficiency η (motor)"}, "", 1).rangeExclusiveMin(0, 1)
+            .showIf("load", {"power"}),
+        Num::choice("nconductor", {"Neutralleiter N (3~)", "Neutral N (3~)"},
+                    {{"yes", {"mit N → 5 Adern (5 G …)", "with N → 5 cores (5 G …)"}},
+                     {"no", {"ohne N (Motor) → 4 Adern (4 G …)", "without N (motor) → 4 cores (4 G …)"}}},
+                    "yes")
+            .showIf("load", {"current", "power"}),
+        Num::number("L", {"Leitungslänge (einfach)", "Cable length (one way)"}, "m", 30).positive()
+            .showIf("load", {"current", "power"}),
+        Num::number("dUmax", {"Zul. Spannungsfall ΔU max", "Permitted voltage drop ΔU max"}, "%", 3).positive()
+            .showIf("load", {"current", "power"}).withHint({"DE typ. 3 %, CH 4 %", "DE typ. 3 %, CH 4 %"}),
+        Num::choice("method", {"Verlegeart", "Installation method"}, cableMethodOptions(), "C")
+            .showIf("load", {"current", "power"}),
+        Num::choice("ins", {"Isolierung (Belastbarkeit)", "Insulation (ampacity)"}, cableInsulationOptions(), "pvc")
+            .showIf("load", {"current", "power"}),
+        Num::number("Ta", {"Umgebungstemperatur θ_a", "Ambient temperature θ_a"}, "°C", 30).range(-30, 85)
+            .showIf("load", {"current", "power"}),
+        Num::choice("arr", {"Häufung – Anordnung", "Grouping – arrangement"}, cableArrangementOptions(), "bunched")
+            .showIf("load", {"current", "power"}),
+        Num::number("n", {"Anzahl Stromkreise in Häufung", "Number of grouped circuits"}, "", 1).range(1, 50)
+            .showIf("load", {"current", "power"}),
         Num::choice("use", {"Einsatz", "Use"},
                     {{"any", {"alle Kabel", "all cables"}},
                      {"signal", {"Signal: Sensoren, Meldungen, Steuersignale", "Signal: sensors, alarms, control signals"}},
@@ -156,10 +210,11 @@ Calculator cableFinder() {
                     "any")
             .startsSection({"Kabel", "Cable"}),
         Num::number("cores", {"Aderzahl (inkl. Schutzleiter)", "Number of cores (incl. PE)"}, "", kNaN).opt().range(1, 1000)
-            .withHint({"leer = beliebig; Paare: 2 Adern je Paar", "empty = any; pairs: 2 cores per pair"}),
+            .withHint({"leer = beliebig (bei Auslegung: aus dem Netz); Paare: 2 Adern je Paar",
+                       "empty = any (when sizing: from the system); pairs: 2 cores per pair"}),
         Num::choice("coresMode", {"Aderzahl", "Cores"},
                     {{"exact", {"genau", "exactly"}}, {"min", {"mindestens (Reserve)", "at least (spare)"}}}, "exact"),
-        Num::number("cs", {"Querschnitt", "Cross-section"}, "mm²", kNaN).opt().positive()
+        Num::number("cs", {"Querschnitt", "Cross-section"}, "mm²", kNaN).opt().positive().showIf("load", {"off"})
             .withHint({"leer = beliebig", "empty = any"}),
         Num::choice("pe", {"Schutzleiter grün-gelb", "Green-yellow PE"},
                     {{"any", kAny}, {"with", {"mit (G, z. B. 3 G 1,5)", "with (G, e.g. 3 G 1.5)"}},
@@ -228,12 +283,18 @@ Calculator cableFinder() {
         Num::number("max", {"Treffer anzeigen (max.)", "Hits to show (max.)"}, "", 15).range(1, 100),
     };
     c.outputs = {
+        Out::number("IB", {"Betriebsstrom I_B", "Design current I_B"}, "A", 1),
+        Out::number("Areq", {"Mindestquerschnitt Cu", "Minimum cross-section Cu"}, "mm²", 1).primary()
+            .abbrev({"Querschnitt", "Area"}),
+        Out::number("Iz", {"Belastbarkeit I_z (bei diesem Querschnitt)", "Current capacity I_z (at this area)"}, "A", 1),
+        Out::number("dU", {"Spannungsfall", "Voltage drop"}, "%", 2),
+        Out::text("decisive", {"Maßgebend", "Decisive"}),
         Out::number("count", {"Passende Kabeltypen", "Matching cable types"}, "", 0).primary().abbrev({"Typen", "Types"}),
         Out::number("variants", {"Passende Ausführungen", "Matching variants"}, "", 0),
         Out::text("best", {"Erster Treffer", "First hit"}).primary().abbrev({"Treffer", "Hit"}),
         Out::text("article", {"Art.-Nr. (erster Treffer)", "Article no. (first hit)"}),
     };
-    c.keywords = {"kabel", "leitung", "kabelfinder", "kabelauswahl", "kabeltyp", "helu", "helukabel", "lapp", "ölflex", "olflex",
+    c.keywords = {"kabel", "leitung", "leistung", "strom", "querschnitt", "kw", "ampere", "kabelfinder", "kabelauswahl", "kabeltyp", "helu", "helukabel", "lapp", "ölflex", "olflex",
                   "unitronic", "etherline", "steuerleitung", "signalkabel", "leistungskabel", "geschirmt", "schirm",
                   "schutzleiter", "uv", "strahlung", "strahlenbeständig", "halogenfrei", "flammwidrig", "schleppkette",
                   "liycy", "jz-500", "artikelnummer", "cable finder", "cable selection", "screened", "drag chain",
@@ -276,6 +337,77 @@ Calculator cableFinder() {
         if (in.choice("maker") != "any") q.maker = in.choice("maker");
         q.text = in.text("text");
 
+        // ---- sizing from current or power (IEC 60364-5-52 / DIN VDE 0298-4, copper) ----
+        const auto& load = in.choice("load");
+        if (load == "current" || load == "power") {
+            using namespace elc::cables;
+            const auto sys = parseSystem(in.choice("sys"));
+            const double U = in.num("U");
+            const double cosPhi = (sys == System::DC || !in.has("cosphi")) ? 1.0 : in.num("cosphi");
+            double IB = 0;
+            if (load == "power") {
+                IB = elc::electrical::operatingCurrent(sys, U, in.num("P") * 1000.0, 1.0, 1.0, cosPhi, in.num("eta"));
+            } else {
+                IB = in.num("I");
+            }
+            const auto ins = cableInsulation(in.choice("ins"));
+            const auto method = cableMethod(in.choice("method"));
+            const double fT = ambientFactor(ins, method, in.num("Ta"));
+            const double fG = groupingFactor(cableArrangement(in.choice("arr")), static_cast<int>(std::lround(in.num("n"))));
+            if (fT <= 0.0) {
+                throw CalcError({"Umgebungstemperatur liegt über der zulässigen Leitertemperatur.",
+                                 "Ambient temperature exceeds the permitted conductor temperature."});
+            }
+            const int loaded = sys == System::AC3 ? 3 : 2;
+            const double rho = resistivity(Material::Cu, maxConductorTemp(ins));
+            const double x = 0.08e-3;
+            const double L = in.num("L");
+            const double Avd = requiredArea(sys, L, IB, rho, cosPhi, x, in.num("dUmax") / 100.0 * U);
+            std::optional<double> Aamp;
+            std::optional<double> A;
+            for (const double a : kAmpacityAreas) {
+                const double Iz = baseAmpacity(ins, method, loaded, a).value() * fT * fG;
+                if (!Aamp && Iz >= IB) Aamp = a;
+                if (Iz >= IB && a >= Avd * (1.0 - 1e-9)) {
+                    A = a;
+                    r.set("Iz", Iz);
+                    break;
+                }
+            }
+            r.set("IB", IB);
+            if (!A) {
+                r.error({"Kein Kupferquerschnitt bis 300 mm² reicht (Belastbarkeit/Spannungsfall) – Parallelkabel, andere "
+                         "Verlegeart oder höheren Spannungsfall prüfen.",
+                         "No copper cross-section up to 300 mm² is sufficient (ampacity/voltage drop) – consider parallel "
+                         "cables, another installation method or a higher voltage drop."});
+                return r;
+            }
+            r.set("Areq", *A);
+            r.set("dU", voltageDrop(sys, L, IB, *A, rho, cosPhi, x) / U * 100.0);
+            const bool byVd = !Aamp || *A > *Aamp;
+            r.setText("decisive", byVd ? Text{"Spannungsfall", "Voltage drop"} : Text{"Strombelastbarkeit", "Current capacity"});
+            q.csMin = *A;
+            q.smallestOnly = true;
+            if (q.cores == 0) {
+                q.cores = sys == System::AC3 ? (in.choice("nconductor") == "no" ? 4 : 5) : 3;  // L(+L+L)(+N)+PE
+                q.coresAtLeast = false;
+            }
+            if (q.pe == PeMode::Any) q.pe = PeMode::With;
+            if (q.use == Use::Any) q.use = Use::Power;
+            q.excluded |= Alu;  // ampacity tables are for copper
+            r.info(cat(Text{"Auslegung: I_B = ", "Sizing: I_B = "}, numText(IB, 1, "A"),
+                       Text{" → mindestens Cu ", " → at least Cu "}, numText(*A, 1, "mm²"),
+                       Text{" (I_z0 · f_T · f_G ≥ I_B, f_T = ", " (I_z0 · f_T · f_G ≥ I_B, f_T = "}, numText(fT, 2),
+                       Text{", f_G = ", ", f_G = "}, numText(fG, 2), Text{"; ΔU ≤ ", "; ΔU ≤ "},
+                       numText(in.num("dUmax"), 1, "%"), Text{"). Gesucht: ", "). Searching: "},
+                       Text{std::to_string(q.cores) + (q.pe == PeMode::With ? " G " : " × ") + "≥ " +
+                            formatNumber(*A, 1, Lang::De) + " mm²",
+                            std::to_string(q.cores) + (q.pe == PeMode::With ? " G " : " × ") + "≥ " +
+                            formatNumber(*A, 1, Lang::En) + " mm²"},
+                       Text{". Schutzorgan und Abschaltbedingung mit „Leitungsdimensionierung“ prüfen.",
+                            ". Check protective device and disconnection with “Cable sizing”."}));
+        }
+
         auto hits = find(q);
         if (in.choice("chem") == "yes") {
             hits.erase(std::remove_if(hits.begin(), hits.end(),
@@ -296,7 +428,7 @@ Calculator cableFinder() {
         const Product& first = *hits.front().product;
         r.setText("best", Text{std::string(first.maker) + " " + first.name});
         r.setText("article", Text{hits.front().matches.front().art + " (" + specText(hits.front().matches.front()) + ")"});
-        const bool variantFilter = q.cores > 0 || q.cs > 0 || q.pe != PeMode::Any || !q.text.empty();
+        const bool variantFilter = q.cores > 0 || q.cs > 0 || q.csMin > 0 || q.pe != PeMode::Any || !q.text.empty();
         const auto shown = std::min<std::size_t>(hits.size(), static_cast<std::size_t>(std::max(1.0, in.num("max"))));
         for (std::size_t i = 0; i < shown; ++i) r.info(hitText(static_cast<int>(i + 1), hits[i], variantFilter));
         if (shown < hits.size()) {

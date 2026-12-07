@@ -592,6 +592,15 @@ Calculator conduitFill() {
 
 }  // namespace
 
+// shared with the cable finder (cable_finder.cpp)
+std::vector<Option> cableInsulationOptions() { return insulationOptions(); }
+std::vector<Option> cableMethodOptions() { return methodOptions(); }
+std::vector<Option> cableArrangementOptions() { return arrangementOptions(); }
+Insulation cableInsulation(const std::string& v) { return parseInsulation(v); }
+Method cableMethod(const std::string& v) { return parseMethod(v); }
+Arrangement cableArrangement(const std::string& v) { return parseArrangement(v); }
+const Text& cableAmpacitySource() { return kAmpacitySource; }
+
 void addCables(std::vector<Calculator>& out) {
     out.push_back(cableSizing());
     out.push_back(voltageDropCalc());

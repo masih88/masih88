@@ -1,6 +1,6 @@
 # Berechnungen, Formeln & Tabellen
 
-> Automatisch erzeugt mit `elcalc markdown` aus dem Rechenkern (Version 1.13.0).
+> Automatisch erzeugt mit `elcalc markdown` aus dem Rechenkern (Version 1.13.1).
 > Alle Angaben ohne Gewähr – Normwerte vor Verwendung gegen die gültige Ausgabe prüfen.
 
 ## Projektlisten
@@ -424,12 +424,13 @@ Richtwerte (u. a. NEC Chapter 9): 1 Leitung 53 %, 2 Leitungen 31 %, ab 3 Leitung
 Datenbank aus den Herstellerkatalogen HELU „Kabel, Leitungen & Zubehör“ (KL&Z 27), HELUCHAIN Kettenleitungen, HELU Aluminiumkabel und LAPP Main Catalogue 2026 (rund 830 Typen, 25 000 Ausführungen). Aderzahl = alle Leiter einschließlich Schutzleiter; G = mit grün-gelbem Schutzleiter, x = ohne. Paarige Leitungen (n × 2 × q) zählen 2 Adern je Paar. Bei Fernmeldekabeln (J-Y(St)Y …) ist der Wert der Leiterdurchmesser in mm.
 UV-Beständigkeit: „UV-/witterungsbeständig“ meint Sonnenlicht im Freien (Prüfung z. B. nach DIN EN ISO 4892-2). Ionisierende Strahlung in Laboren, Medizintechnik oder Kerntechnik ist etwas anderes: dafür die Strahlenbeständigkeit in Mrad wählen (1 Mrad = 10 kGy = 10⁶ cJ/kg; PVC typ. 80 Mrad, PUR typ. 100 Mrad). UV-C-Entkeimungslampen sind in den Katalogen nicht bewertet – Hersteller fragen.
 Brandverhalten: flammwidrig = keine Brandweiterleitung am Einzelkabel (IEC 60332-1); halogenfrei = keine korrosiven Brandgase (IEC 60754); CPR-Klasse nach EN 50575 (Aca beste … Fca); Funktionserhalt = E30/E90, FE180.
+Auslegung nach Leistung oder Strom: I_B = P / (k · U · cos φ · η) mit k = √3 (3~) bzw. 1; kleinster Kupferquerschnitt mit I_z = I_z0 · f_T · f_G ≥ I_B und ΔU ≤ ΔU_max (wie im Rechner „Leitungsdimensionierung“). Aderzahl aus dem Netz: 1~/DC 3 G, 3~ mit N 5 G, ohne N 4 G. Danach werden je Kabeltyp die kleinste passende Ausführung (Querschnitt ≥ Mindestquerschnitt) und die Artikelnummer gezeigt. Belastbarkeit Kupfer nach IEC 60364-5-52 Anhang B (DIN VDE 0298-4, NIN 5.2.3) – gegen gültige Ausgabe prüfen; für Schleppketten- und Sonderleitungen gelten oft Herstellerwerte.
 Die Eigenschaften wurden automatisch aus dem Katalogtext gelesen – vor der Bestellung immer das aktuelle Datenblatt prüfen (PDF-Seite steht beim Treffer).
 ```
 
-**Eingaben:** Einsatz, Aderzahl (inkl. Schutzleiter), Aderzahl, Querschnitt [mm²], Schutzleiter grün-gelb, Schirm (EMV), Verlegung / Bewegung, paarverseilt (Daten/Analog), UV / Witterung (im Freien), Strahlenbeständigkeit (Labor, Medizin, Kerntechnik), ölbeständig, Erdverlegung, Wasser / feucht (AD8, längswasserdicht …), Tiefste Temperatur am Einsatzort [°C], Höchste Temperatur am Leiter/Umgebung [°C], Reinraum / Lebensmittel, Stahlgeflecht / armiert (Nagetiere, Mechanik), Brandverhalten, CPR-Klasse mindestens (EN 50575), UL/CSA-Zulassung (Export USA/Kanada), Ex / eigensichere Stromkreise, Nennspannung mindestens, Leiter, Mantelwerkstoff, Hersteller, Name / Art.-Nr. enthält, Treffer anzeigen (max.)
+**Eingaben:** Kabel auslegen nach, Leistung P [kW], Betriebsstrom I_B [A], Netz, Nennspannung U [V], Leistungsfaktor cos φ, Wirkungsgrad η (Motor), Neutralleiter N (3~), Leitungslänge (einfach) [m], Zul. Spannungsfall ΔU max [%], Verlegeart, Isolierung (Belastbarkeit), Umgebungstemperatur θ_a [°C], Häufung – Anordnung, Anzahl Stromkreise in Häufung, Einsatz, Aderzahl (inkl. Schutzleiter), Aderzahl, Querschnitt [mm²], Schutzleiter grün-gelb, Schirm (EMV), Verlegung / Bewegung, paarverseilt (Daten/Analog), UV / Witterung (im Freien), Strahlenbeständigkeit (Labor, Medizin, Kerntechnik), ölbeständig, Erdverlegung, Wasser / feucht (AD8, längswasserdicht …), Tiefste Temperatur am Einsatzort [°C], Höchste Temperatur am Leiter/Umgebung [°C], Reinraum / Lebensmittel, Stahlgeflecht / armiert (Nagetiere, Mechanik), Brandverhalten, CPR-Klasse mindestens (EN 50575), UL/CSA-Zulassung (Export USA/Kanada), Ex / eigensichere Stromkreise, Nennspannung mindestens, Leiter, Mantelwerkstoff, Hersteller, Name / Art.-Nr. enthält, Treffer anzeigen (max.)
 
-**Ergebnisse:** Passende Kabeltypen, Passende Ausführungen, Erster Treffer, Art.-Nr. (erster Treffer)
+**Ergebnisse:** Betriebsstrom I_B [A], Mindestquerschnitt Cu [mm²], Belastbarkeit I_z (bei diesem Querschnitt) [A], Spannungsfall [%], Maßgebend, Passende Kabeltypen, Passende Ausführungen, Erster Treffer, Art.-Nr. (erster Treffer)
 
 ### Kabeltabellen & Aderfarben
 
